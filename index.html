@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE SC 91 10th</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f5f9;color:#172554}
+header{background:#102d59;color:white;text-align:center;padding:25px 10px}
+header h1{margin:5px;font-size:27px}
+header p{color:#dbeafe}
+main{max-width:850px;margin:auto;padding:18px}
+.hero{background:linear-gradient(135deg,#174a91,#2563eb);color:white;padding:25px;border-radius:18px;text-align:center}
+.hero h2{font-size:25px}
+.hero p{line-height:1.7}
+button{background:#2563eb;color:white;border:0;padding:13px 18px;border-radius:9px;font-weight:bold;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:20px}
+.card{background:white;padding:22px 10px;border-radius:14px;text-align:center;box-shadow:0 3px 12px #0001}
+.card .emoji{font-size:32px}
+.card h3{font-size:16px}
+.card p{font-size:12px;color:#64748b}
+.login{background:white;margin-top:20px;padding:20px;border-radius:15px}
+input{width:100%;padding:14px;margin:8px 0;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+.login button{width:100%;margin-top:10px}
+footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 THE SC 91 10th</h1>
+<p>BIHAR BOARD • CLASS 10</p>
+<p>Learn • Practice • Succeed</p>
+</header>
+<main>
+<section class="hero">
+<h2>Welcome Students!</h2>
+<p>बिहार बोर्ड कक्षा 10 की तैयारी अब आसान।<br>
+PYQ, MCQ, Online Test और Mock Test एक जगह।</p>
+<button onclick="document.getElementById('login').scrollIntoView()">Student Login</button>
+</section>
+
+<section class="grid">
+<div class="card"><div class="emoji">📖</div><h3>Previous Year Questions</h3><p>पिछले वर्षों के प्रश्न</p></div>
+<div class="card"><div class="emoji">📝</div><h3>MCQ Practice</h3><p>अध्यायवार अभ्यास</p></div>
+<div class="card"><div class="emoji">⏱️</div><h3>Online Test</h3><p>समय के साथ परीक्षा</p></div>
+<div class="card"><div class="emoji">🎯</div><h3>Mock Test</h3><p>बोर्ड परीक्षा की तैयारी</p></div>
+</section>
+
+<section class="login" id="login">
+<h2>🔐 Student Login</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="alert('Login system अगली स्टेप में Supabase से जोड़ा जाएगा।')">Login</button>
+<button style="background:#0f766e" onclick="alert('Registration system अगली स्टेप में जोड़ा जाएगा।')">New Student Registration</button>
+</section>
+</main>
+<footer>© 2026 THE SC 91 10th | Free Education</footer>
+</body>
+</html>
