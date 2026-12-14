@@ -111,6 +111,35 @@ async function login(){
 
  const {data,error}=await db.auth.signInWithPassword({
   email:email,
+<section id="adminPanel" style="display:none;padding:20px;background:#f1f5f9;border-radius:12px;margin:20px;">
+  <h2>👨‍💻 Admin Panel</h2>
+  <p>THE SC 91 10th – Content Management</p>
+  <button onclick="showAdmin()">Admin Dashboard खोलें</button>
+</section>
+
+<script>
+async function showAdmin(){
+  const {data:{user}} = await db.auth.getUser();
+  if(!user){
+    alert("पहले Login करें");
+    return;
+  }
+
+  const {data,error} = await db
+    .from("sc91_profiles")
+    .select("role")
+    .eq("id",user.id)
+    .single();
+
+  if(error || data.role !== "admin"){
+    alert("यह सुविधा केवल Admin के लिए है");
+    return;
+  }
+
+  alert("Admin Dashboard तैयार है!");
+}
+</script>
+ 
   password:password
  });
 
