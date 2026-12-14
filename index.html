@@ -1,171 +1,166 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>THE SC 91 10th</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-body{margin:0;font-family:Arial;background:#f0f4ff;color:#172554}
-header{background:#123b80;color:white;padding:22px;text-align:center}
-main{max-width:430px;margin:25px auto;padding:15px}
-.card{background:white;padding:22px;border-radius:15px;box-shadow:0 3px 15px #ccd5e5;margin-bottom:18px}
-input,button{width:100%;box-sizing:border-box;padding:13px;margin:8px 0;border-radius:8px;font-size:16px}
-input{border:1px solid #bbb}
-button{background:#174da0;color:white;border:0;font-weight:bold}
-.small{color:#526078;font-size:14px}
-#message{font-weight:bold}
-.hidden{display:none}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THE SC 91 10th</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #f0f4ff; color: #172554; }
+    header { background: #123b80; color: white; padding: 22px; text-align: center; }
+    main { max-width: 430px; margin: 25px auto; padding: 15px; }
+    .card { background: white; padding: 22px; border-radius: 15px; box-shadow: 0 3px 15px #ccd5e5; margin-bottom: 18px; }
+    input, button { width: 100%; box-sizing: border-box; padding: 13px; margin: 8px 0; border-radius: 8px; font-size: 16px; }
+    input { border: 1px solid #bbb; }
+    button { background: #174da0; color: white; border: 0; font-weight: bold; cursor: pointer; }
+    button:hover { background: #123b80; }
+    .small { color: #526078; font-size: 14px; }
+    #message { font-weight: bold; text-align: center; }
+    .hidden { display: none; }
+  </style>
 </head>
 <body>
-<header>
-<h1>THE SC 91 10th</h1>
-<p>Bihar Board Class 10 Education Portal</p>
-</header>
+  <header>
+    <h1>THE SC 91 10th</h1>
+    <p>Bihar Board Class 10 Education Portal</p>
+  </header>
 
-<main>
-<div class="card">
-<h2>विद्यार्थी Registration</h2>
-<input id="name" placeholder="अपना पूरा नाम">
-<input id="newuser" placeholder="अपना Username">
-<input id="newpass" type="password" placeholder="Password (कम से कम 6 अक्षर)">
-<button onclick="register()">Register करें</button>
-</div>
+  <main>
+    <div class="card" id="auth-section">
+      <div class="card" style="box-shadow:none; padding:0; margin-bottom:20px;">
+        <h2>विद्यार्थी Registration</h2>
+        <input id="name" placeholder="अपना पूरा नाम">
+        <input id="newuser" placeholder="अपना Username">
+        <input id="newpass" type="password" placeholder="Password (कम से कम 6 अक्षर)">
+        <button onclick="register()">Register करें</button>
+      </div>
 
-<div class="card">
-<h2>Login करें</h2>
-<input id="username" placeholder="Username या Admin Email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="login()">Login करें</button>
-<p class="small">विद्यार्थी Username और Password से Login करें। Admin अपने Email और Password से Login करें।</p>
-</div>
+      <hr style="border:0; border-top:1px solid #e2e8f0; margin:20px 0;">
 
-<div class="card hidden" id="dashboard">
-<h2 id="welcome">Welcome!</h2>
-<p>THE SC 91 10th में आपका स्वागत है।</p>
-<p>जल्द उपलब्ध होंगे: PYQ, MCQ, Online Test और Mock Test.</p>
-<button onclick="logout()">Logout</button>
-</div>
-<p id="message"></p>
-</main>
+      <div class="card" style="box-shadow:none; padding:0; margin-bottom:0;">
+        <h2>Login करें</h2>
+        <input id="username" placeholder="Username या Admin Email">
+        <input id="password" type="password" placeholder="Password">
+        <button onclick="login()">Login करें</button>
+        <p class="small">विद्यार्थी Username और Password से Login करें। Admin अपने Email और Password से Login करें।</p>
+      </div>
+    </div>
 
-<script>
-const SUPABASE_URL = "https://ebwytvtqdfofadobolao.supabase.co";
-const SUPABASE_KEY = "sb_publishable_0hgsH1ezNc5o_6rc3taxhQ_5rqwvyK9";
+    <div class="card hidden" id="dashboard">
+      <h2 id="welcome">Welcome!</h2>
+      <p>THE SC 91 10th में आपका स्वागत है।</p>
+      <p>जल्द उपलब्ध होंगे: PYQ, MCQ, Online Test और Mock Test.</p>
+      <button onclick="logout()">Logout</button>
+    </div>
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    <p id="message"></p>
+  </main>
 
-function msg(text){
- document.getElementById("message").textContent=text;
-}
+  <script>
+    const SUPABASE_URL = "https://ebwytvtqdfofadobolao.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_0hgsH1ezNc5o_6rc3taxhQ_5rqwvyK9";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-async function register(){
- const name=document.getElementById("name").value.trim();
- const username=document.getElementById("newuser").value.trim().toLowerCase();
- const password=document.getElementById("newpass").value;
+    function msg(text) {
+      document.getElementById("message").textContent = text;
+    }
 
- if(!name||!username||!password){
-  msg("सभी जानकारी भरें।");return;
- }
- if(!/^[a-z0-9_]{3,20}$/.test(username)){
-  msg("Username 3-20 अक्षर का रखें। केवल English अक्षर, अंक और _ इस्तेमाल करें।");return;
- }
- if(password.length<6){
-  msg("Password कम से कम 6 अक्षर का होना चाहिए।");return;
- }
+    function showDashboard(label) {
+      document.getElementById("auth-section").classList.add("hidden");
+      document.getElementById("dashboard").classList.remove("hidden");
+      document.getElementById("welcome").textContent = "Welcome, " + label + "!";
+    }
 
- const email=username+"@sc91-login.com";
+    function showAuth() {
+      document.getElementById("dashboard").classList.add("hidden");
+      document.getElementById("auth-section").classList.remove("hidden");
+    }
 
- const {data,error}=await db.auth.signUp({
-  email:email,
-  password:password
- });
+    async function register() {
+      const name = document.getElementById("name").value.trim();
+      const username = document.getElementById("newuser").value.trim().toLowerCase();
+      const password = document.getElementById("newpass").value;
 
- if(error){msg("Registration नहीं हुआ: "+error.message);return;}
+      if (!name || !username || !password) {
+        msg("सभी जानकारी भरें।");
+        return;
+      }
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+        msg("Username 3-20 अक्षर का रखें। केवल English अक्षर, अंक और _ इस्तेमाल करें।");
+        return;
+      }
+      if (password.length < 6) {
+        msg("Password कम से कम 6 अक्षर का होना चाहिए।");
+        return;
+      }
 
- if(!data.user){msg("Registration पूरा नहीं हुआ।");return;}
+      const email = username + "@sc91-login.com";
+      const { data, error } = await db.auth.signUp({ email: email, password: password });
 
- const {error:profileError}=await db.from("sc91_profiles").insert({
-  id:data.user.id,
-  username:username,
-  full_name:name,
-  role:"student"
- });
+      if (error) {
+        msg("Registration नहीं हुआ: " + error.message);
+        return;
+      }
+      if (!data.user) {
+        msg("Registration पूरा नहीं हुआ।");
+        return;
+      }
 
- if(profileError){
-  msg("Account बना, लेकिन Profile नहीं बनी: "+profileError.message);
-  return;
- }
+      const { error: profileError } = await db.from("sc91_profiles").insert({
+        id: data.user.id,
+        username: username,
+        full_name: name,
+        role: "student"
+      });
 
- msg("Registration सफल! अब Login करें।");
-}
+      if (profileError) {
+        msg("Account बना, लेकिन Profile नहीं बनी: " + profileError.message);
+        return;
+      }
 
-async function login(){
- let user=document.getElementById("username").value.trim();
- const password=document.getElementById("password").value;
+      msg("Registration सफल! अब Login करें।");
+    }
 
- if(!user||!password){msg("Username और Password भरें।");return;}
+    async function login() {
+      let user = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
 
- const email=user.includes("@")?user:user.toLowerCase()+"@sc91-login.com";
+      if (!user || !password) {
+        msg("Username और Password भरें।");
+        return;
+      }
 
- const {data,error}=await db.auth.signInWithPassword({
-  email:email,
-<section id="adminPanel" style="display:none;padding:20px;background:#f1f5f9;border-radius:12px;margin:20px;">
-  <h2>👨‍💻 Admin Panel</h2>
-  <p>THE SC 91 10th – Content Management</p>
-  <button onclick="showAdmin()">Admin Dashboard खोलें</button>
-</section>
+      const email = user.includes("@") ? user.toLowerCase() : user.toLowerCase() + "@sc91-login.com";
+      const { data, error } = await db.auth.signInWithPassword({ email: email, password: password });
 
-<script>
-async function showAdmin(){
-  const {data:{user}} = await db.auth.getUser();
-  if(!user){
-    alert("पहले Login करें");
-    return;
-  }
+      if (error) {
+        msg("Login नहीं हुआ: " + error.message);
+        return;
+      }
 
-  const {data,error} = await db
-    .from("sc91_profiles")
-    .select("role")
-    .eq("id",user.id)
-    .single();
+      msg("Login सफल!");
+      let displayName = data.user.email;
 
-  if(error || data.role !== "admin"){
-    alert("यह सुविधा केवल Admin के लिए है");
-    return;
-  }
+      if (data.user.id) {
+        const { data: profile } = await db
+          .from("sc91_profiles")
+          .select("full_name, username, role")
+          .eq("id", data.user.id)
+          .single();
 
-  alert("Admin Dashboard तैयार है!");
-}
-</script>
- 
-  password:password
- });
+        if (profile) {
+          displayName = profile.full_name || profile.username || displayName;
+        }
+      }
 
- if(error){msg("Login नहीं हुआ: "+error.message);return;}
+      showDashboard(displayName);
+    }
 
- const {data:profile,error:profileError}=await db
-  .from("sc91_profiles")
-  .select("username,full_name,role")
-  .eq("id",data.user.id)
-  .single();
-
- if(profileError){
-  msg("Login हुआ, लेकिन Profile नहीं मिली। Admin से संपर्क करें।");
-  return;
- }
-
- document.getElementById("dashboard").classList.remove("hidden");
- document.getElementById("welcome").textContent="स्वागत है, "+(profile.full_name||profile.username);
- msg("Login सफल!");
-}
-
-async function logout(){
- await db.auth.signOut();
- document.getElementById("dashboard").classList.add("hidden");
- msg("आप Logout हो गए हैं।");
-}
-</script>
+    async function logout() {
+      await db.auth.signOut();
+      showAuth();
+      msg("आप Logout हो चुके हैं।");
+    }
+  </script>
 </body>
 </html>
