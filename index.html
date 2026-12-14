@@ -1,120 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE SC 91 10th</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f0f4ff;color:#172554}
+header{background:#123b80;color:white;padding:22px;text-align:center}
+main{max-width:600px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:15px;box-shadow:0 3px 15px #ccd5e5;margin-bottom:18px}
+input,select,button{width:100%;padding:13px;margin:8px 0;border-radius:8px;font-size:16px}
+input,select{border:1px solid #bbb;background:white}
+button{background:#174da0;color:white;border:0;font-weight:bold;cursor:pointer}
+button:hover{background:#123b80}
+.small{color:#526078;font-size:14px}
+.hidden{display:none!important}
+#message{font-weight:bold;text-align:center}
+.video-card{margin-top:15px}
+.video-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#111}
+.subject-tag{color:#174da0;font-weight:bold;font-size:14px}
+.delete-btn{background:#c62828}
+.section-title{color:#123b80}
+</style>
+</head>
+<body>
+
+<header>
+<h1>THE SC 91 10th</h1>
+<p>Bihar Board Class 10 Education Portal</p>
+</header>
+
+<main>
+
+<div class="card" id="auth-section">
+<h2>विद्यार्थी Registration</h2>
+<input id="name" placeholder="अपना पूरा नाम">
+<input id="newuser" placeholder="अपना Username">
+<input id="newpass" type="password" placeholder="Password (कम से कम 6 अक्षर)">
+<button onclick="register()">Register करें</button>
+
+<hr>
+
+<h2>Login करें</h2>
+<input id="username" placeholder="Username या Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login करें</button>
+<p class="small">विद्यार्थी Username और Password से Login करें। Admin अपने Email और Password से Login करें।</p>
 </div>
 
-    <div class="card hidden" id="dashboard">
-      <h2 id="welcome">Welcome!</h2>
-      <p>THE SC 91 10th में आपका स्वागत है।</p>
-      <p>जल्द उपलब्ध होंगे: PYQ, MCQ, Online Test और Mock Test.</p>
-      <button onclick="logout()">Logout</button>
-    </div>
+<div class="card hidden" id="dashboard">
+<h2 id="welcome">Welcome!</h2>
+<p>THE SC 91 10th में आपका स्वागत है।</p>
 
-    <p id="message"></p>
-  </main>
+<div id="admin-panel" class="hidden">
+<hr>
+<h2 class="section-title">🛠️ Admin Panel</h2>
+<h3>YouTube Video जोड़ें</h3>
 
-  <script>
-    const SUPABASE_URL = "https://ebwytvtqdfofadobolao.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_0hgsH1ezNc5o_6rc3taxhQ_5rqwvyK9";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+<input id="video-title" placeholder="वीडियो का नाम">
 
-    function msg(text) {
-      document.getElementById("message").textContent = text;
-    }
+<select id="video-subject">
+<option value="">Subject चुनें</option>
+<option>Hindi</option>
+<option>English</option>
+<option>Mathematics</option>
+<option>Science</option>
+<option>Social Science</option>
+<option>Sanskrit</option>
+</select>
 
-    function showDashboard(label) {
-      document.getElementById("auth-section").classList.add("hidden");
-      document.getElementById("dashboard").classList.remove("hidden");
-      document.getElementById("welcome").textContent = "Welcome, " + label + "!";
-    }
+<input id="video-chapter" placeholder="Chapter का नाम">
+<input id="video-link" placeholder="YouTube Video Link">
+<button onclick="addVideo()">➕ Video Add करें</button>
+<p class="small">YouTube वीडियो का लिंक डालें।</p>
+</div>
 
-    function showAuth() {
-      document.getElementById("dashboard").classList.add("hidden");
-      document.getElementById("auth-section").classList.remove("hidden");
-    }
+<hr>
+<h2 class="section-title">🎥 Video Classes</h2>
+<div id="video-list">वीडियो लोड हो रहे हैं...</div>
 
-    async function register() {
-      const name = document.getElementById("name").value.trim();
-      const username = document.getElementById("newuser").value.trim().toLowerCase();
-      const password = document.getElementById("newpass").value;
+<button onclick="logout()">Logout</button>
+</div>
 
-      if (!name || !username || !password) {
-        msg("सभी जानकारी भरें।");
-        return;
-      }
-      if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-        msg("Username 3-20 अक्षर का रखें। केवल English अक्षर, अंक और _ इस्तेमाल करें।");
-        return;
-      }
-      if (password.length < 6) {
-        msg("Password कम से कम 6 अक्षर का होना चाहिए।");
-        return;
-      }
+<p id="message"></p>
+</main>
 
-      const email = username + "@sc91-login.com";
-      const { data, error } = await db.auth.signUp({ email: email, password: password });
+<script>
+const SUPABASE_URL="https://ebwytvtqdfofadobolao.supabase.co";
+const SUPABASE_KEY="sb_publishable_0hgsH1ezNc5o_6rc3taxhQ_5rqwvyK9";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-      if (error) {
-        msg("Registration नहीं हुआ: " + error.message);
-        return;
-      }
-      if (!data.user) {
-        msg("Registration पूरा नहीं हुआ।");
-        return;
-      }
+let currentUser=null;
+let currentRole="student";
 
-      const { error: profileError } = await db.from("sc91_profiles").insert({
-        id: data.user.id,
-        username: username,
-        full_name: name,
-        role: "student"
-      });
+function msg(text){
+ document.getElementById("message").textContent=text;
+}
 
-      if (profileError) {
-        msg("Account बना, लेकिन Profile नहीं बनी: " + profileError.message);
-        return;
-      }
+async function register(){
+ const name=document.getElementById("name").value.trim();
+ const username=document.getElementById("newuser").value.trim().toLowerCase();
+ const password=document.getElementById("newpass").value;
 
-      msg("Registration सफल! अब Login करें।");
-    }
+ if(!name||!username||!password){
+  msg("सभी जानकारी भरें।");return;
+ }
+ if(!/^[a-z0-9_]{3,20}$/.test(username)){
+  msg("Username 3-20 अक्षर का रखें।");return;
+ }
+ if(password.length<6){
+  msg("Password कम से कम 6 अक्षर का होना चाहिए।");return;
+ }
 
-    async function login() {
-      let user = document.getElementById("username").value.trim();
-      const password = document.getElementById("password").value;
+ const email=username+"@sc91-login.com";
+ const {data,error}=await db.auth.signUp({email,password});
 
-      if (!user || !password) {
-        msg("Username और Password भरें।");
-        return;
-      }
+ if(error){msg("Registration नहीं हुआ: "+error.message);return;}
+ if(!data.user){msg("Registration पूरा नहीं हुआ।");return;}
 
-      const email = user.includes("@") ? user.toLowerCase() : user.toLowerCase() + "@sc91-login.com";
-      const { data, error } = await db.auth.signInWithPassword({ email: email, password: password });
+ const {error:profileError}=await db.from("sc91_profiles").insert({
+  id:data.user.id,
+  username,
+  full_name:name,
+  role:"student"
+ });
 
-      if (error) {
-        msg("Login नहीं हुआ: " + error.message);
-        return;
-      }
+ if(profileError){
+  msg("Account बना, लेकिन Profile नहीं बनी: "+profileError.message);
+  return;
+ }
+ msg("Registration सफल! अब Login करें।");
+}
 
-      msg("Login सफल!");
-      let displayName = data.user.email;
+async function login(){
+ const user=document.getElementById("username").value.trim();
+ const password=document.getElementById("password").value;
 
-      if (data.user.id) {
-        const { data: profile } = await db
-          .from("sc91_profiles")
-          .select("full_name, username, role")
-          .eq("id", data.user.id)
-          .single();
+ if(!user||!password){msg("Username और Password भरें।");return;}
 
-        if (profile) {
-          displayName = profile.full_name || profile.username || displayName;
-        }
-      }
+ const email=user.includes("@")?user.toLowerCase():user.toLowerCase()+"@sc91-login.com";
 
-      showDashboard(displayName);
-    }
+ const {data,error}=await db.auth.signInWithPassword({email,password});
 
-    async function logout() {
-      await db.auth.signOut();
-      showAuth();
-      msg("आप Logout हो चुके हैं।");
-    }
-  </script>
+ if(error){msg("Login नहीं हुआ: "+error.message);return;}
+
+ currentUser=data.user;
+
+ const {data:profile,error:profileError}=await db
+ .from("sc91_profiles")
+ .select("full_name,username,role")
+ .eq("id",data.user.id)
+ .single();
+
+ if(profileError||!profile){
+  msg("Profile नहीं मिली। Admin से संपर्क करें।");
+  await db.auth.signOut();
+  return;
+ }
+
+ const displayName=profile.full_name||profile.username||data.user.email;
+ showDashboard(displayName,profile.role);
+ msg("Login सफल!");
+}
+
+function showDashboard(label,role){
+ document.getElementById("auth-section").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ document.getElementById("welcome").textContent="Welcome, "+label+"!";
+
+ currentRole=role;
+
+ document.getElementById("admin-panel").classList.toggle("hidden",role!=="admin");
+
+ loadVideos();
+}
+
+function showAuth(){
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("auth-section").classList.remove("hidden");
+ document.getElementById("admin-panel").classList.add("hidden");
+}
+
+function getYouTubeId(url){
+ try{
+  const parsed=new URL(url.trim());
+  const host=parsed.hostname.replace(/^www\./,"");
+  let id="";
+
+  if(host==="youtu.be"){
+   id=parsed.pathname.split("/")[1];
+  }else if(host==="youtube.com"||host==="m.youtube.com"||host==="youtube-nocookie.com"){
+   if(parsed.pathname==="/watch"){
+    id=parsed.searchParams.get("v");
+   }else if(parsed.pathname.startsWith("/embed/")||parsed.pathname.startsWith("/shorts/")||parsed.pathname.startsWith("/live/")){
+    id=parsed.pathname.split("/")[2];
+   }
+  }
+
+  return /^[a-zA-Z0-9_-]{11}$/.test(id||"")?id:null;
+ }catch(e){return null;}
+}
+
+async function addVideo(){
+ if(currentRole!=="admin"){msg("केवल Admin वीडियो जोड़ सकता है।");return;}
+
+ const title=document.getElementById("video-title").value.trim();
+ const subject=document.getElementById("video-subject").value;
+ const chapter=document.getElementById("video-chapter").value.trim();
+ const link=document.getElementById("video-link").value.trim();
+
+ if(!title||!subject||!chapter||!link){
+  msg("सभी जानकारी भरें।");return;
+ }
+
+ if(!getYouTubeId(link)){
+  msg("सही YouTube वीडियो लिंक डालें।");return;
+ }
+
+ const {error}=await db.from("sc91_videos").insert({
+  title,
+  subject,
+  chapter,
+  youtube_url:link,
+  is_published:true,
+  created_by:currentUser.id
+ });
+
+ if(error){msg("वीडियो नहीं जुड़ा: "+error.message);return;}
+
+ document.getElementById("video-title").value="";
+ document.getElementById("video-subject").value="";
+ document.getElementById("video-chapter").value="";
+ document.getElementById("video-link").value="";
+
+ msg("YouTube वीडियो सफलतापूर्वक जुड़ गया!");
+ loadVideos();
+}
+
+async function loadVideos(){
+ const list=document.getElementById("video-list");
+ list.textContent="वीडियो लोड हो रहे हैं...";
+
+ const {data,error}=await db.from("sc91_videos")
+ .select("*").order("created_at",{ascending:false});
+
+ if(error){list.textContent="वीडियो लोड नहीं हुए: "+error.message;return;}
+
+ list.replaceChildren();
+
+ if(!data||data.length===0){
+  list.textContent="अभी कोई वीडियो उपलब्ध नहीं है।";
+  return;
+ }
+
+ data.forEach(video=>{
+  const videoId=getYouTubeId(video.youtube_url);
+  if(!videoId)return;
+
+  const card=document.createElement("div");
+  card.className="card video-card";
+
+  const subject=document.createElement("p");
+  subject.className="subject-tag";
+  subject.textContent=video.subject;
+
+  const title=document.createElement("h3");
+  title.textContent=video.title;
+
+  const chapter=document.createElement("p");
+  chapter.className="small";
+  chapter.textContent="Chapter: "+video.chapter;
+
+  const frame=document.createElement("iframe");
+  frame.className="video-frame";
+  frame.src="https://www.youtube-nocookie.com/embed/"+videoId;
+  frame.title=video.title;
+  frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  frame.allowFullscreen=true;
+  frame.loading="lazy";
+
+  card.append(subject,title,chapter,frame);
+
+  if(currentRole==="admin"){
+   const button=document.createElement("button");
+   button.className="delete-btn";
+   button.textContent="Delete Video";
+   button.onclick=()=>deleteVideo(video.id);
+   card.appendChild(button);
+  }
+
+  list.appendChild(card);
+ });
+}
+
+async function deleteVideo(id){
+ if(currentRole!=="admin")return;
+ if(!confirm("क्या आप यह वीडियो Delete करना चाहते हैं?"))return;
+
+ const {error}=await db.from("sc91_videos").delete().eq("id",id);
+
+ if(error){msg("वीडियो Delete नहीं हुआ: "+error.message);return;}
+
+ msg("वीडियो Delete हो गया।");
+ loadVideos();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ currentRole="student";
+ showAuth();
+ msg("आप Logout हो चुके हैं।");
+}
+</script>
+
 </body>
 </html>
