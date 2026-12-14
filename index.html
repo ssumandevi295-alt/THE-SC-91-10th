@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>THE SC 91 10th</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f0f4ff;color:#172554}
@@ -90,6 +91,15 @@ button:hover{background:#123b80}
 </select>
 <textarea id="mcq-explanation" placeholder="उत्तर का Explanation लिखें"></textarea>
 <button onclick="addMCQ()">➕ MCQ Add करें</button>
+<hr>
+<h3>📚 Bulk MCQ Upload (एक साथ कई सवाल)</h3>
+<p class="small">CSV फाइल से एक साथ 100, 500 या उससे अधिक MCQ जोड़ें। पहले नीचे दिए गए Template को डाउनलोड करें और उसी format में सवाल भरें।</p>
+<button type="button" onclick="downloadMCQTemplate()">⬇️ CSV Template Download करें</button>
+<label for="mcq-csv"><b>अपनी भरी हुई CSV फाइल चुनें:</b></label>
+<input id="mcq-csv" type="file" accept=".csv,text/csv">
+<button type="button" onclick="uploadBulkMCQs()">🚀 Bulk MCQ Upload करें</button>
+<p class="small">ध्यान दें: subject_id में Hindi=1, English=2, Mathematics=3, Science=4, Social Science=5, Sanskrit=6 लिखें। सही उत्तर में केवल A, B, C या D लिखें। CSV की सभी जरूरी जानकारी जाँचकर ही Upload करें।</p>
+<div id="bulk-status" class="small" aria-live="polite"></div>
 </div>
 <hr>
 <h2 class="section-title">📝 MCQ Practice</h2>
@@ -256,6 +266,62 @@ if(error){msg("MCQ नहीं जुड़ा: "+error.message);return;}
 msg("MCQ सफलतापूर्वक जुड़ गया!");loadMCQs();
 }
 
+function downloadMCQTemplate(){
+if(currentRole!=="admin"){msg("केवल Admin Template डाउनलोड कर सकता है।");return;}
+const headers=["subject_id","chapter","question","option_a","option_b","option_c","option_d","correct_answer","explanation"];
+const sample=["4","प्रकाश का परावर्तन","प्रकाश किस सतह से नियमित परावर्तित होता है?","खुरदरी सतह","चिकनी सतह","काली सतह","पारदर्शी सतह","B","चिकनी सतह से नियमित परावर्तन होता है।"];
+const csv=[headers,sample].map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+const url=URL.createObjectURL(blob);const a=document.createElement("a");
+a.href=url;a.download="THE-SC-91-MCQ-Template.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+msg("CSV Template डाउनलोड हो गया। Example सवाल केवल नमूना है, आधिकारिक PYQ नहीं।");
+}
+
+async function uploadBulkMCQs(){
+if(currentRole!=="admin"){msg("केवल Admin Bulk MCQ Upload कर सकता है।");return;}
+const fileInput=document.getElementById("mcq-csv");
+const status=document.getElementById("bulk-status");
+const file=fileInput.files&&fileInput.files[0];
+if(!file){msg("पहले CSV फाइल चुनें।");return;}
+if(!file.name.toLowerCase().endsWith(".csv")){msg("कृपया .csv फाइल चुनें।");return;}
+if(typeof Papa==="undefined"){msg("CSV सुविधा लोड नहीं हुई। Internet चालू करके पेज Refresh करें।");return;}
+status.textContent="CSV फाइल जाँची जा रही है...";
+Papa.parse(file,{
+header:true,skipEmptyLines:"greedy",encoding:"UTF-8",
+complete:async function(results){
+const required=["subject_id","chapter","question","option_a","option_b","option_c","option_d","correct_answer","explanation"];
+const headers=(results.meta.fields||[]).map(h=>h.trim());
+const missing=required.filter(h=>!headers.includes(h));
+if(missing.length){status.textContent="ये columns नहीं मिले: "+missing.join(", ");msg("CSV Template के सही columns रखें।");return;}
+if(results.errors&&results.errors.length){status.textContent="CSV पढ़ने में गलती: "+results.errors[0].message;msg("CSV फाइल ठीक करके दोबारा Upload करें।");return;}
+const rows=results.data;const records=[];const problems=[];
+rows.forEach((raw,index)=>{
+const row={};required.forEach(key=>row[key]=String(raw[key]??"").trim());
+const subject=Number(row.subject_id);const answer=row.correct_answer.toUpperCase();
+if(!Number.isInteger(subject)||subject<1||subject>6)problems.push("Row "+(index+2)+": subject_id 1 से 6 होना चाहिए।");
+if(!row.chapter||!row.question||!row.option_a||!row.option_b||!row.option_c||!row.option_d)problems.push("Row "+(index+2)+": Chapter, Question और चारों Options जरूरी हैं।");
+if(!["A","B","C","D"].includes(answer))problems.push("Row "+(index+2)+": correct_answer में A/B/C/D लिखें।");
+if(Number.isInteger(subject)&&subject>=1&&subject<=6&&row.chapter&&row.question&&row.option_a&&row.option_b&&row.option_c&&row.option_d&&["A","B","C","D"].includes(answer)){
+records.push({subject_id:subject,chapter:row.chapter,question:row.question,option_a:row.option_a,option_b:row.option_b,option_c:row.option_c,option_d:row.option_d,correct_answer:answer,explanation:row.explanation});
+}
+});
+if(!rows.length){status.textContent="CSV में कोई सवाल नहीं मिला।";return;}
+if(problems.length){status.textContent="Upload रोक दिया गया। कुल "+problems.length+" गलती मिलीं। पहली गलती: "+problems[0]+(problems.length>1?" (और "+(problems.length-1)+" गलतियाँ)":"");msg("CSV में गलती है। पहले उसे ठीक करें।");return;}
+if(!confirm(records.length+" MCQ Upload होंगे। क्या आगे बढ़ें?")){status.textContent="Upload रद्द किया गया।";return;}
+let uploaded=0;
+for(let i=0;i<records.length;i+=100){
+const batch=records.slice(i,i+100);
+const {error}=await db.from("sc91_mcq").insert(batch);
+if(error){status.textContent=uploaded+" MCQ Upload हुए, बाकी में समस्या आई: "+error.message;msg("Bulk Upload पूरा नहीं हुआ।");if(uploaded)loadMCQs();return;}
+uploaded+=batch.length;status.textContent=uploaded+" / "+records.length+" MCQ Upload हो चुके हैं...";
+}
+status.textContent="सफलता! कुल "+uploaded+" MCQ Upload हो गए।";
+fileInput.value="";msg(uploaded+" MCQ सफलतापूर्वक जुड़ गए!");loadMCQs();
+},
+error:function(error){status.textContent="CSV नहीं पढ़ी जा सकी: "+error.message;}
+});
+}
+
 async function loadMCQs(){
 const list=document.getElementById("mcq-list");
 list.textContent="MCQ लोड हो रहे हैं...";
@@ -315,16 +381,4 @@ list.appendChild(card);
 
 async function deleteMCQ(id){
 if(currentRole!=="admin")return;
-if(!confirm("क्या आप यह MCQ Delete करना चाहते हैं?"))return;
-const {error}=await db.from("sc91_mcq").delete().eq("id",id);
-if(error){msg("MCQ Delete नहीं हुआ: "+error.message);return;}
-msg("MCQ Delete हो गया!");loadMCQs();
-}
-
-async function logout(){
-await db.auth.signOut();currentUser=null;currentRole="student";
-showAuth();msg("आप Logout हो चुके हैं।");
-}
-</script>
-</body>
-</html>
+if(!confirm("क्या आप यह MCQ Dele
