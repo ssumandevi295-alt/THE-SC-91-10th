@@ -385,11 +385,14 @@ await db.auth.signOut();currentUser=null;currentRole="student";
 showAuth();msg("आप Logout हो चुके हैं।");
 }
 
+
 // ===== CHAPTER WISE TEST SYSTEM =====
 
 async function loadChapterTest(){
   const chapterList = document.getElementById("chapterList");
   const testQuestions = document.getElementById("testQuestions");
+
+  if(!chapterList || !testQuestions) return;
 
   chapterList.innerHTML = "";
   testQuestions.innerHTML = "";
@@ -399,6 +402,7 @@ async function loadChapterTest(){
   chapters.forEach(chapter => {
     const btn = document.createElement("button");
     btn.textContent = chapter + " - Test शुरू करें";
+    btn.type = "button";
 
     btn.onclick = () => startChapterTest(chapter);
 
@@ -411,10 +415,11 @@ async function startChapterTest(chapter){
 
   testQuestions.innerHTML = "Questions लोड हो रहे हैं...";
 
-  const {data,error} = await db.rpc("sc91_get_mcqs",{
-    p_subject_id: 4,
-    p_chapter: chapter
-  });
+  const {data,error} = await db
+    .from("sc91_mcq")
+    .select("id,question,option_a,option_b,option_c,option_d,correct_answer")
+    .eq("subject_id",4)
+    .eq("chapter",chapter);
 
   if(error){
     testQuestions.textContent = "Error: " + error.message;
@@ -428,19 +433,80 @@ async function startChapterTest(chapter){
 
   testQuestions.innerHTML = "";
 
+  const form = document.createElement("div");
+
   data.forEach((q,index) => {
     const card = document.createElement("div");
     card.className = "mcq-card";
 
-    card.innerHTML = `
-      <h3>प्रश्न ${index+1}. ${q.question}</h3>
-      ${["a","b","c","d"].map(opt => `
-        <p>${opt.toUpperCase()}. ${q["option_"+opt]}</p>
-      `).join("")}
-    `;
+    const heading = document.createElement("h3");
+    heading.textContent = "प्रश्न " + (index+1) + ". " + q.question;
+    card.appendChild(heading);
 
-    testQuestions.appendChild(card);
+    ["a","b","c","d"].forEach(opt => {
+      const label = document.createElement("label");
+      label.style.display = "block";
+      label.style.padding = "10px";
+
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "chapter_" + q.id;
+      radio.value = opt.toUpperCase();
+
+      label.appendChild(radio);
+      label.appendChild(document.createTextNode(
+        " " + opt.toUpperCase() + ". " + q["option_"+opt]
+      ));
+
+      card.appendChild(label);
+    });
+
+    form.appendChild(card);
   });
+
+  const submit = document.createElement("button");
+  submit.type = "button";
+  submit.textContent = "Submit Test";
+
+  submit.onclick = () => {
+    let score = 0;
+    let attempted = 0;
+
+    data.forEach(q => {
+      const selected = form.querySelector(
+        'input[name="chapter_'+q.id+'"]:checked'
+      );
+
+      if(selected){
+        attempted++;
+
+        if(selected.value === String(q.correct_answer).trim().toUpperCase()){
+          score++;
+        }
+      }
+    });
+
+    const result = document.createElement("div");
+    result.innerHTML =
+      "<h2>आपका Result</h2>" +
+      "<p>कुल प्रश्न: " + data.length + "</p>" +
+      "<p>Attempt किए: " + attempted + "</p>" +
+      "<p>सही उत्तर: " + score + "</p>" +
+      "<p>गलत उत्तर: " + (attempted-score) + "</p>" +
+      "<h3>आपका Score: " + score + " / " + data.length + "</h3>";
+
+    testQuestions.innerHTML = "";
+    testQuestions.appendChild(result);
+  };
+
+  testQuestions.appendChild(form);
+  testQuestions.appendChild(submit);
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+  loadChapterTest();
+});
+
 }
 document.addEventListener("DOMContentLoaded", function(){
   loadChapterTest();
