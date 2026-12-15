@@ -165,10 +165,7 @@ function showDashboard(label,role){
   document.getElementById("welcome").textContent="Welcome, "+label+"!";
   currentRole=role;
   document.getElementById("admin-panel").classList.toggle("hidden",role!=="admin");
-
-  document.getElementById("chapterList").classList.remove("hidden");
-  document.getElementById("testQuestions").classList.remove("hidden");
-
+  document.getElementById("chapterTest").classList.remove("hidden");
   loadVideos();
   loadMCQs();
 }
@@ -177,11 +174,7 @@ function showAuth(){
   document.getElementById("dashboard").classList.add("hidden");
   document.getElementById("auth-section").classList.remove("hidden");
   document.getElementById("admin-panel").classList.add("hidden");
-
-  document.getElementById("chapterList").classList.add("hidden");
-  document.getElementById("testQuestions").classList.add("hidden");
-}
-  
+  document.getElementById("chapterTest").classList.add("hidden");
 function getYouTubeId(url){
 try{
 const parsed=new URL(url.trim());
