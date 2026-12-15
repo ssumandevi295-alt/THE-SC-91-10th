@@ -384,6 +384,64 @@ async function logout(){
 await db.auth.signOut();currentUser=null;currentRole="student";
 showAuth();msg("आप Logout हो चुके हैं।");
 }
+
+// ===== CHAPTER WISE TEST SYSTEM =====
+
+async function loadChapterTest(){
+  const chapterList = document.getElementById("chapterList");
+  const testQuestions = document.getElementById("testQuestions");
+
+  chapterList.innerHTML = "";
+  testQuestions.innerHTML = "";
+
+  const chapters = ["प्रकाश का परावर्तन"];
+
+  chapters.forEach(chapter => {
+    const btn = document.createElement("button");
+    btn.textContent = chapter + " - Test शुरू करें";
+
+    btn.onclick = () => startChapterTest(chapter);
+
+    chapterList.appendChild(btn);
+  });
+}
+
+async function startChapterTest(chapter){
+  const testQuestions = document.getElementById("testQuestions");
+
+  testQuestions.innerHTML = "Questions लोड हो रहे हैं...";
+
+  const {data,error} = await db.rpc("sc91_get_mcqs",{
+    p_subject_id: 4,
+    p_chapter: chapter
+  });
+
+  if(error){
+    testQuestions.textContent = "Error: " + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    testQuestions.textContent = "इस अध्याय में कोई MCQ नहीं मिला।";
+    return;
+  }
+
+  testQuestions.innerHTML = "";
+
+  data.forEach((q,index) => {
+    const card = document.createElement("div");
+    card.className = "mcq-card";
+
+    card.innerHTML = `
+      <h3>प्रश्न ${index+1}. ${q.question}</h3>
+      ${["a","b","c","d"].map(opt => `
+        <p>${opt.toUpperCase()}. ${q["option_"+opt]}</p>
+      `).join("")}
+    `;
+
+    testQuestions.appendChild(card);
+  });
+}
 </script>
 <!-- CHAPTER WISE TEST SECTION -->
 <section id="chapterTest">
