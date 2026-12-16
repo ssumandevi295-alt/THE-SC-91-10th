@@ -552,7 +552,77 @@ submit.onclick = async () => {
 };
   
 }
+async function loadStudentResults(){
 
+  if(currentRole !== "admin"){
+    msg("केवल Admin Results देख सकता है।");
+    return;
+  }
+
+  const box = document.getElementById("admin-results");
+  box.textContent = "Results लोड हो रहे हैं...";
+
+  const {data, error} = await db
+    .from("sc91_test_results")
+    .select("*")
+    .order("created_at", {ascending:false});
+
+  if(error){
+    box.textContent = "Results नहीं मिले: " + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    box.textContent = "अभी कोई Test Result उपलब्ध नहीं है।";
+    return;
+  }
+
+  const table = document.createElement("table");
+  table.border = "1";
+
+  const headers = [
+    "नाम", "Username", "Chapter",
+    "कुल प्रश्न", "Attempt", "सही",
+    "गलत", "Percentage", "Date"
+  ];
+
+  const head = document.createElement("tr");
+
+  headers.forEach(name => {
+    const th = document.createElement("th");
+    th.textContent = name;
+    head.appendChild(th);
+  });
+
+  table.appendChild(head);
+
+  data.forEach(item => {
+    const tr = document.createElement("tr");
+
+    const values = [
+      item.student_name,
+      item.username,
+      item.chapter,
+      item.total_questions,
+      item.attempted,
+      item.correct_answers,
+      item.wrong_answers,
+      item.percentage + "%",
+      new Date(item.created_at).toLocaleString("hi-IN")
+    ];
+
+    values.forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = String(value ?? "");
+      tr.appendChild(td);
+    });
+
+    table.appendChild(tr);
+  });
+
+  box.innerHTML = "";
+  box.appendChild(table);
+}
 document.addEventListener("DOMContentLoaded", function(){
   loadChapterTest();
 });
