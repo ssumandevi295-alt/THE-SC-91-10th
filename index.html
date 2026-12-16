@@ -276,13 +276,17 @@ const url=URL.createObjectURL(blob);
 const a=document.createElement("a");a.href=url;a.download="THE-SC-91-MCQ-Template.csv";
 document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
+if(typeof Papa==="undefined"){
+  msg("CSV सुविधा लोड नहीं हुई। पेज Refresh करें।");
+  return;
+}
 
+msg("CSV जाँची जा रही है...");
 async function uploadBulkMCQs(){
 if(currentRole!=="admin"){msg("केवल Admin MCQ Upload कर सकता है।");return;}
 const file=document.getElementById("bulk-mcq-file").files[0];
 if(!file){msg("पहले CSV फाइल चुनें।");return;}
-if(typeof Papa==="undefined"){msg("CSV सुविधा लोड नहीं हुई। पेज Refresh करें।"); returned 
-msg("CSV जाँची जा रही है...");
+
 Papa.parse(file,{
 header:true,skipEmptyLines:true,
 complete:async function(parsed){
