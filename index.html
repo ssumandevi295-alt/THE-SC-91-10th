@@ -278,7 +278,7 @@ async function uploadBulkMCQs(){
 if(currentRole!=="admin"){msg("केवल Admin MCQ Upload कर सकता है।");return;}
 const file=document.getElementById("bulk-mcq-file").files[0];
 if(!file){msg("पहले CSV फाइल चुनें।");return;}
-if(typeof Papa==="undefined"){msg("CSV सुविधा लोड नहीं हुई। पेज Refresh करें।");return;}
+if(typeof Papa==="undefined"){msg("CSV सुविधा लोड नहीं हुई। पेज Refresh करें।"); returned 
 msg("CSV जाँची जा रही है...");
 Papa.parse(file,{
 header:true,skipEmptyLines:true,
@@ -471,7 +471,15 @@ async function startChapterTest(chapter){
   submit.type = "button";
   submit.textContent = "Submit Test";
 
-  submit.onclick = () => {
+submit.onclick = async () => {
+    if(!currentUser){
+      msg("पहले Login करें।");
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = "Result Save हो रहा है...";
+
     let score = 0;
     let attempted = 0;
 
@@ -482,38 +490,64 @@ async function startChapterTest(chapter){
 
       if(selected){
         attempted++;
-
         if(selected.value === String(q.correct_answer).trim().toUpperCase()){
           score++;
         }
       }
     });
 
-   
-const result = document.createElement("div");
+    const wrong = attempted - score;
+    const percentage = Number(((score / data.length) * 100).toFixed(2));
 
-const wrong = attempted - score;
-const percentage = data.length > 0
-  ? ((score / data.length) * 100).toFixed(2)
-  : 0;
+    const {data: profile,error: profileError} = await db
+      .from("sc91_profiles")
+      .select("full_name,username")
+      .eq("id",currentUser.id)
+      .single();
 
-result.innerHTML =
-  "<h2>🎉 आपका Test Result</h2>" +
-  "<p>कुल प्रश्न: " + data.length + "</p>" +
-  "<p>Attempt किए: " + attempted + "</p>" +
-  "<p>सही उत्तर: " + score + "</p>" +
-  "<p>गलत उत्तर: " + wrong + "</p>" +
-  "<h3>आपका Score: " + score + " / " + data.length + "</h3>" +
-  "<h3>Percentage: " + percentage + "%</h3>" +
-  "<h3>" + (percentage >= 60 ? "बहुत अच्छा! 🎉" : "अभ्यास जारी रखिए! 💪") + "</h3>";
+    if(profileError || !profile){
+      msg("Student Profile नहीं मिली।");
+      submit.disabled = false;
+      submit.textContent = "Submit Test";
+      return;
+    }
 
-testQuestions.innerHTML = "";
-testQuestions.appendChild(result);
-    
- };
+    const {error} = await db.from("sc91_test_results").insert({
+      student_id: currentUser.id,
+      student_name: profile.full_name,
+      username: profile.username,
+      chapter: chapter,
+      total_questions: data.length,
+      attempted: attempted,
+      correct_answers: score,
+      wrong_answers: wrong,
+      percentage: percentage
+    });
 
-  testQuestions.appendChild(form);
-  testQuestions.appendChild(submit);
+    if(error){
+      msg("Result Save नहीं हुआ: " + error.message);
+      submit.disabled = false;
+      submit.textContent = "Submit Test";
+      return;
+    }
+
+    const result = document.createElement("div");
+    result.innerHTML =
+      "<h2>🎉 आपका Test Result</h2>" +
+      "<p>नाम: " + profile.full_name + "</p>" +
+      "<p>Username: " + profile.username + "</p>" +
+      "<p>कुल प्रश्न: " + data.length + "</p>" +
+      "<p>Attempt किए: " + attempted + "</p>" +
+      "<p>सही उत्तर: " + score + "</p>" +
+      "<p>गलत उत्तर: " + wrong + "</p>" +
+      "<h3>Score: " + score + " / " + data.length + "</h3>" +
+      "<h3>Percentage: " + percentage + "%</h3>" +
+      "<h3>Result सफलतापूर्वक Save हो गया!</h3>";
+
+    testQuestions.innerHTML = "";
+    testQuestions.appendChild(result);
+};
+  
 }
 
 document.addEventListener("DOMContentLoaded", function(){
