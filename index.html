@@ -489,18 +489,28 @@ async function startChapterTest(chapter){
       }
     });
 
-    const result = document.createElement("div");
-    result.innerHTML =
-      "<h2>आपका Result</h2>" +
-      "<p>कुल प्रश्न: " + data.length + "</p>" +
-      "<p>Attempt किए: " + attempted + "</p>" +
-      "<p>सही उत्तर: " + score + "</p>" +
-      "<p>गलत उत्तर: " + (attempted-score) + "</p>" +
-      "<h3>आपका Score: " + score + " / " + data.length + "</h3>";
+   
+const result = document.createElement("div");
 
-    testQuestions.innerHTML = "";
-    testQuestions.appendChild(result);
-  };
+const wrong = attempted - score;
+const percentage = data.length > 0
+  ? ((score / data.length) * 100).toFixed(2)
+  : 0;
+
+result.innerHTML =
+  "<h2>🎉 आपका Test Result</h2>" +
+  "<p>कुल प्रश्न: " + data.length + "</p>" +
+  "<p>Attempt किए: " + attempted + "</p>" +
+  "<p>सही उत्तर: " + score + "</p>" +
+  "<p>गलत उत्तर: " + wrong + "</p>" +
+  "<h3>आपका Score: " + score + " / " + data.length + "</h3>" +
+  "<h3>Percentage: " + percentage + "%</h3>" +
+  "<h3>" + (percentage >= 60 ? "बहुत अच्छा! 🎉" : "अभ्यास जारी रखिए! 💪") + "</h3>";
+
+testQuestions.innerHTML = "";
+testQuestions.appendChild(result);
+    
+ };
 
   testQuestions.appendChild(form);
   testQuestions.appendChild(submit);
