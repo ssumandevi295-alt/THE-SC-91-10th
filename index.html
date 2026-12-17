@@ -71,8 +71,8 @@ button:hover{background:#123b80}
     Login करें
   </button>
 </div>
-<div class="card" id="auth-section">
-<div id="register-form">
+<div class="card hidden" id="auth-section">
+<div id="register-form" class="hidden">
 <h2>विद्यार्थी Registration</h2>
 <input id="name" placeholder="अपना पूरा नाम">
 <input id="newuser" placeholder="अपना Username">
@@ -80,7 +80,7 @@ button:hover{background:#123b80}
 <button onclick="register()">Register करें</button>
 </div>
 <hr>
-<div id="login-form">
+<div id="login-form" class="hidden">
 <h2>Login करें</h2>
 <input id="username" placeholder="Username या Admin Email">
 <input id="password" type="password" placeholder="Password">
@@ -158,6 +158,15 @@ const SUPABASE_KEY="sb_publishable_0hgsH1ezNc5o_6rc3taxhQ_5rqwvyK9";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null;
 let currentRole="student";
+
+function showAuthForm(type){
+  document.getElementById("welcome-page").classList.add("hidden");
+  document.getElementById("auth-section").classList.remove("hidden");
+
+  document.getElementById("register-form").classList.toggle("hidden",type!=="register");
+  document.getElementById("login-form").classList.toggle("hidden",type!=="login");
+}
+  
 function msg(text){document.getElementById("message").textContent=text;}
 
 async function register(){
