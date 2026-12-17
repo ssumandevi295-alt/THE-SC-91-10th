@@ -56,13 +56,31 @@ button:hover{background:#123b80}
 <p>Bihar Board Class 10 Education Portal</p>
 </header>
 <main>
+<div class="card" id="welcome-page">
+  <h2 style="text-align:center;">THE SC 91 10th</h2>
+
+  <h2 style="text-align:center;color:#174da0;">
+    Vikram Sir
+  </h2>
+
+  <button onclick="showAuthForm('register')">
+    विद्यार्थी Registration
+  </button>
+
+  <button onclick="showAuthForm('login')">
+    Login करें
+  </button>
+</div>
 <div class="card" id="auth-section">
+<div id="register-form">
 <h2>विद्यार्थी Registration</h2>
 <input id="name" placeholder="अपना पूरा नाम">
 <input id="newuser" placeholder="अपना Username">
 <input id="newpass" type="password" placeholder="Password (कम से कम 6 अक्षर)">
 <button onclick="register()">Register करें</button>
+</div>
 <hr>
+<div id="login-form">
 <h2>Login करें</h2>
 <input id="username" placeholder="Username या Admin Email">
 <input id="password" type="password" placeholder="Password">
