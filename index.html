@@ -209,11 +209,15 @@ msg("Login सफल!");
 function showDashboard(label,role){
   document.getElementById("welcome-page").classList.add("hidden");
   document.getElementById("auth-section").classList.add("hidden");
+
   document.getElementById("dashboard").classList.remove("hidden");
+
   document.getElementById("welcome").textContent="Welcome, "+label+"!";
+
   currentRole=role;
+
   document.getElementById("admin-panel").classList.toggle("hidden",role!=="admin");
-  
+
   loadVideos();
   loadMCQs();
 }
